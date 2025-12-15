@@ -68,3 +68,15 @@ export const setupAdmin = async (req: Request, res: Response) => {
         res.status(500).json({ error });
     }
 };
+
+export const getUsers = async (req: Request, res: Response) => {
+    try {
+        const users = await prisma.user.findMany({
+            where: { role: 'CUSTOMER' },
+            include: { _count: { select: { orders: true } } }
+        });
+        res.json(users);
+    } catch (error) {
+        res.status(500).json({ error });
+    }
+};

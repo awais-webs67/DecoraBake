@@ -5,10 +5,13 @@ import { ShoppingCart, Search, Menu, User } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { useCart } from '@/context/CartContext';
+
 export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [user, setUser] = useState<any>(null);
     const router = useRouter();
+    const { cartCount } = useCart();
 
     useEffect(() => {
         const storedUser = localStorage.getItem('user');
@@ -46,8 +49,11 @@ export default function Header() {
                 <div className="flex items-center space-x-6 text-gray-600">
                     <Link href="/cart" className="relative hover:text-pink-500">
                         <ShoppingCart className="w-6 h-6" />
-                        {/* Cart Badge Placeholder */}
-                        {/* <span className="absolute -top-2 -right-2 bg-pink-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">3</span> */}
+                        {cartCount > 0 && (
+                            <span className="absolute -top-2 -right-2 bg-pink-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                {cartCount}
+                            </span>
+                        )}
                     </Link>
                     
                     {user ? (
