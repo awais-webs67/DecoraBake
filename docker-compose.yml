@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: decorabake_db
+    environment:
+      POSTGRES_USER: decorabake
+      POSTGRES_PASSWORD: decorabake123
+      POSTGRES_DB: decorabake_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - decorabake_network
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: decorabake_backend
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: decorabake
+      DB_PASSWORD: decorabake123
+      DB_NAME: decorabake_db
+      PORT: 5000
+      NODE_ENV: development
+      JWT_SECRET: decorabake-jwt-secret-key-2024
+      FRONTEND_URL: http://localhost:5173
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      - postgres
+    networks:
+      - decorabake_network
+    command: npm run dev
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: decorabake_frontend
+    environment:
+      VITE_API_URL: http://localhost:5000/api
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - decorabake_network
+    command: npm run dev
+
+volumes:
+  postgres_data:
+
+networks:
+  decorabake_network:
+    driver: bridge
